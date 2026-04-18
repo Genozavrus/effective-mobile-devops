@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
     networks:
       - app_net
-    # Port 8080 is not published — access only via Docker network (nginx).
+    
 
   nginx:
     image: nginx:1.26-alpine
