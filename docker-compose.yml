@@ -1,0 +1,39 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: effective-mobile-backend
+    restart: unless-stopped
+    networks:
+      - app_net
+    # Port 8080 is not published — access only via Docker network (nginx).
+
+  nginx:
+    image: nginx:1.26-alpine
+    container_name: effective-mobile-nginx
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${NGINX_HOST_PORT:-80}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - app_net
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O- http://127.0.0.1/ | grep -q 'Hello from Effective Mobile'",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  app_net:
+    name: effective-mobile-net
+    driver: bridge
